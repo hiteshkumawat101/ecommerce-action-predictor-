@@ -97,10 +97,22 @@ class HybridModel:
 
         elif mode == "hybrid":
 
-            return self.combine(
+            # Dynamic weights: short sequences
+            # trust Markov more, longer sequences
+            # trust Deep more (has more context)
+            if len(sequence) <= 2:
+                alpha = 0.7
+            else:
+                alpha = 0.3
+
+            old_alpha = self.alpha
+            self.alpha = alpha
+            result = self.combine(
                 markov_probs,
                 deep_probs
             )
+            self.alpha = old_alpha
+            return result
 
         else:
             raise ValueError(
