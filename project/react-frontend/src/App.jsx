@@ -1,0 +1,103 @@
+﻿import { useState, useCallback, useEffect } from 'react';
+import axios from 'axios';
+import ActionGrid from './components/ActionGrid';
+import PredictionSidebar from './components/PredictionSidebar';
+import SequenceTimeline from './components/SequenceTimeline';
+import TransitionGraph from './components/TransitionGraph';
+import './App.css';
+
+const API = 'http://127.0.0.1:8000';
+
+const ACTION_ICONS = {
+  login: '🔐',
+  logout: '🚪',
+  search: '🔍',
+  browse_home: '🏠',
+  view_product: '👁️',
+  add_to_cart: '🛒',
+  remove_from_cart: '❌',
+  checkout: '💳',
+  payment: '💰',
+};
+
+export default function App() {
+  const [actions, setActions] = useState([]);
+  const [sequence, setSequence] = useState([]);
+  const [predictions, setPredictions] = useState({});
+  const [topAction, setTopAction] = useState(null);
+  const [mode, setMode] = useState('hybrid');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    axios.get(`${API}/actions`).then((r) => setActions(r.data.actions));
+  }, []);
+
+  const predict = useCallback(
+    async (seq) => {
+      if (seq.length === 0) { setPredictions({}); setTopAction(null); return; }
+      setLoading(true);
+      try {
+        const { data } = await axios.post(`${API}/predict`, { sequence: seq, mode });
+        setPredictions(data.predictions);
+        setTopAction(data.top_action);
+      } catch (e) { console.error(e); }
+      finally { setLoading(false); }
+    },
+    [mode]
+  );
+
+  const handleClick = useCallback(
+    (action) => { const next = [...sequence, action]; setSequence(next); predict(next); },
+    [sequence, predict]
+  );
+
+  const handleReset = () => { setSequence([]); setPredictions({}); setTopAction(null); };
+
+  const handleModeChange = (e) => {
+    const m = e.target.value; setMode(m);
+    if (sequence.length > 0) {
+      setLoading(true);
+      axios.post(`${API}/predict`, { sequence, mode: m })
+        .then(({ data }) => { setPredictions(data.predictions); setTopAction(data.top_action); })
+        .finally(() => setLoading(false));
+    }
+  };
+
+  return (
+    <div className="app">
+      <header className="header">
+        <h1>🧠 Next-Action Prediction Engine</h1>
+        <p className="subtitle">Click actions to simulate a user journey — the AI predicts your next move</p>
+        <div className="controls">
+          <select value={mode} onChange={handleModeChange} className="mode-select">
+            <option value="markov">Markov</option>
+            <option value="deep">Deep Learning</option>
+            <option value="hybrid">Hybrid</option>
+          </select>
+          <button onClick={handleReset} className="reset-btn">Reset Journey</button>
+        </div>
+      </header>
+
+      <SequenceTimeline sequence={sequence} icons={ACTION_ICONS} />
+
+      <div className="main-layout">
+        <div className="graph-panel">
+          <h2>Transition Graph</h2>
+          <TransitionGraph actions={actions} predictions={predictions}
+            currentAction={sequence[sequence.length - 1] || null} icons={ACTION_ICONS} />
+        </div>
+        <div className="right-panel">
+          <div className="grid-section">
+            <h2>Actions {loading && <span className="loading-dot">●</span>}</h2>
+            <ActionGrid actions={actions} predictions={predictions}
+              topAction={topAction} icons={ACTION_ICONS} onClick={handleClick} />
+          </div>
+          <div className="sidebar-section">
+            <h2>Predictions</h2>
+            <PredictionSidebar predictions={predictions} topAction={topAction} icons={ACTION_ICONS} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
