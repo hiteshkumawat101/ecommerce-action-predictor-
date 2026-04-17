@@ -1,10 +1,10 @@
-# 🧠 Next-Action Prediction Engine
+#  Next-Action Prediction Engine
 
 An AI-powered system that predicts the next user action in an e-commerce journey using a **Hybrid Markov Chain + Deep Learning (LSTM)** model. Features a React interactive frontend, FastAPI backend, Streamlit dashboard, RAG-based retrieval, and LLM-powered explanations.
 
 ---
 
-## 📌 Features
+##  Features
 
 - **Markov Chain Model** — Predicts next action based on transition probabilities
 - **Deep Learning (LSTM) Model** — Uses sequence context (last 3 actions) for prediction
@@ -17,7 +17,7 @@ An AI-powered system that predicts the next user action in an e-commerce journey
 
 ---
 
-## 🏗️ Project Structure
+##  Project Structure
 
 ```
 project/
@@ -56,7 +56,7 @@ project/
 
 ---
 
-## 🔧 Setup
+##  Setup
 
 ### Prerequisites
 
@@ -112,7 +112,7 @@ streamlit run streamlit_app.py
 
 ---
 
-## 🎮 How It Works
+##  How It Works
 
 ### User Actions (Vocabulary)
 
@@ -182,7 +182,7 @@ curl -X POST http://127.0.0.1:8000/predict \
 
 ---
 
-## 🧪 Testing
+##  Testing
 
 ```bash
 cd project
@@ -195,7 +195,7 @@ python utils/test_llm.py
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 | Component | Technology |
 |-----------|------------|
